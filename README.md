@@ -9,10 +9,11 @@ Entry for the [make.fun](https://make.fun) competition
 
 `main.ts` writes one short letter to `entry.txt` in
 `$MAKEFUN_OUTPUT_DIR` (default `/output`). The letter carries one
-honest lesson — cap what a lesson is allowed to cost — earned by a
-concrete receipt: $180 of rent money, a sister who covered it, and
-$20 repaid every Friday for nine weeks. It ends on coffee tomorrow
-and an app that stays closed. The letter text is 604 characters.
+honest lesson — write one plain sentence for why before buying,
+without "it might go up" — earned by a concrete receipt: a $90 first
+buy at 11:40 p.m. that was $61 by breakfast, and a roommate, Ana, who
+underlined the writer's real reason in a notebook she still checks on
+Sundays. The letter text is 638 characters.
 
 ## Run
 

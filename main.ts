@@ -1,38 +1,59 @@
+// Write the Letter a Friend Needs After Their First Crypto Mistake —
+// make.fun entry, vNext improvement pass staged 2026-12-12.
+//
+// Writes the letter to entry.txt in the output directory:
+// $MAKEFUN_OUTPUT_DIR when set, otherwise /output, which is where the
+// grader reads it. Gate: UTF-8 text of 1 to 700 characters, not only
+// white space.
+//
+// The letter carries one honest lesson — write one plain sentence for
+// why before buying, without "it might go up" — earned by a receipt:
+// a $90 first buy at 11:40 p.m. that was $61 by breakfast, and a
+// roommate, Ana, who underlined the writer's real reason in a notebook
+// she still checks on Sundays. It ends on that scene still running:
+// tomorrow's blank page joins the Sunday check.
+
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// A short letter to a friend after their first crypto mistake, v2
-// improvement pass (2026-12-11).
-// Gate (kit RULES.txt): /output/entry.txt must be UTF-8 text of
-// 1 to 700 characters, not only white space.
-// v2 change vs submitted v1: the lesson is earned by a receipt with a
-// second party (sister repaid $20 every Friday for nine weeks), the
-// text sits at 604/700 chars (86% of gate), and it ends on a scene
-// still running (coffee tomorrow, app stays closed).
 const ENTRY = [
   "Dear friend,",
   "",
-  "I know that sick, quiet feeling. You bought near the top because everyone sounded sure, then refreshed the app eleven times hoping the red would change its mind. I did that at 1 a.m. too.",
+  "I know the shame of checking your phone in the bathroom so nobody sees. My first buy was $90 at 11:40 p.m. because a stranger sounded certain. By breakfast it was $61, and I told no one for three days.",
   "",
-  "My first lesson cost $180 of rent money. My sister covered me, and I repaid her $20 every Friday for nine weeks - long after the coin was gone. So now I cap learning at $25. Not because you are foolish; fear just makes every decision louder, and a small stake lets you think.",
+  'Now I write one sentence before I buy: why this, in plain words, without "it might go up." My notebook still has that first page — "because everyone else is" — underlined by my roommate Ana when I showed her. If I cannot write a better sentence, I wait.',
   "",
-  "You made a first mistake, not a final one. Eat, sleep, text me tomorrow. I'll bring coffee, and we won't open the app.",
+  "You are not behind; you just paid for the first page. Sleep tonight. Tomorrow bring a blank page — Ana still checks mine on Sundays, and now she can check ours.",
   "",
   "- Me",
 ].join("\n");
 
-const chars = [...ENTRY].length;
-if (chars < 1 || chars > 700 || ENTRY.trim().length === 0) {
-  throw new Error(`Gate guard: entry must be 1-700 non-blank characters, got ${chars}`);
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+const outputPath = join(outputDir, "entry.txt");
+
+// Gate guard: refuse to write anything the sealed scorer would reject.
+const charCount = [...ENTRY].length;
+if (charCount < 1 || charCount > 700) {
+  throw new Error(`entry must be 1-700 characters, got ${charCount}`);
+}
+if (ENTRY.trim().length === 0) {
+  throw new Error("entry must not be only white space");
 }
 
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outputDir, { recursive: true });
-const outputPath = join(outputDir, "entry.txt");
 writeFileSync(outputPath, ENTRY, "utf8");
 
-const readBack = readFileSync(outputPath, "utf8");
-if (readBack !== ENTRY) {
-  throw new Error("Read-back mismatch: entry.txt does not match ENTRY");
+// Read-back: verify the file on disk matches the intended letter
+// byte for byte, so a truncated or altered write fails loudly here
+// instead of silently reaching the judge.
+const written = readFileSync(outputPath, "utf8");
+if (written !== ENTRY) {
+  throw new Error(
+    `read-back mismatch: wrote ${JSON.stringify(ENTRY)}, ` +
+      `read ${JSON.stringify(written)}`,
+  );
 }
-console.log(`Wrote ${outputPath}: ${chars} characters, ${Buffer.byteLength(ENTRY, "utf8")} bytes`);
+
+console.log(
+  `wrote ${charCount}-character letter (${Buffer.byteLength(ENTRY, "utf8")} bytes) to ${outputPath}`,
+);
